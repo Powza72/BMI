@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BMI Buddy 🧬</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.5s ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-green-50 min-h-screen flex flex-col font-sans">
+
+  <!-- Navbar -->
+  <nav class="bg-white shadow-md w-full">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-3 md:gap-0">
+      <a href="{{ url_for('home') }}" class="font-bold text-blue-700 px-6 py-3 rounded-full text-lg shadow ">
+        BMI Buddy
+    </a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-grow flex items-center justify-center p-4">
+    <div class="bg-white p-6 md:p-8 rounded-2xl shadow-xl w-full max-w-md md:max-w-lg mx-2 md:mx-4">
+      <h1 class="text-2xl md:text-3xl font-extrabold text-center text-blue-700 mb-6 md:mb-8">
+        เครื่องคำนวณ BMI สำหรับสุขภาพ
+      </h1>
+
+      <!-- Info Section -->
+      <div id="info" class="max-w-full mx-auto p-4 md:p-6 bg-green-50 rounded-xl shadow mb-6">
+        <p class="text-base md:text-lg text-blue-800 leading-relaxed mb-4">
+          <span class="font-extrabold text-red-600 text-lg md:text-xl mr-1 md:mr-2">⚠️ ข้อจำกัดของค่า BMI</span>
+          BMI เป็นเครื่องมือวัดสุขภาพทั่วไป แต่มีข้อจำกัด เช่น:
+        </p>
+        <ul class="list-disc list-inside text-blue-800 mb-4 space-y-1 text-sm md:text-base">
+          <li>ไม่สามารถแยกมวลกล้ามเนื้อกับมวลไขมันได้</li>
+          <li>ไม่เหมาะสำหรับเด็ก วัยรุ่น และผู้สูงอายุ</li>
+          <li>ไม่สะท้อนการกระจายไขมันในร่างกาย</li>
+        </ul>
+        <p class="text-blue-800 mb-4 text-sm md:text-base">
+          ควรใช้ BMI ร่วมกับการประเมินสุขภาพอื่น ๆ
+        </p>
+        <a href="https://www.thaisook.org/2024/12/23/body-composition/" target="_blank"
+           class="inline-block bg-green-400 hover:bg-green-500 text-white font-semibold px-3 md:px-4 py-2 rounded-2xl shadow-md transition-colors text-sm md:text-base">
+          THAISOOK
+        </a>
+      </div>
+
+      <!-- BMI Form -->
+      <form id="form" method="POST" action="/bmi" class="flex flex-col gap-4 md:gap-5">
+        <input type="number" name="height" placeholder="ความสูง (cm)" required step="0.01"
+               class="p-3 md:p-4 border border-blue-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-300 transition text-sm md:text-base"/>
+        <input type="number" name="weight" placeholder="น้ำหนัก (kg)" required step="0.01"
+               class="p-3 md:p-4 border border-blue-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-300 transition text-sm md:text-base"/>
+        <button type="submit"
+                class="bg-green-400 text-white font-bold py-3 md:py-4 rounded-xl hover:bg-green-500 shadow-md hover:shadow-lg transition-all text-base md:text-lg">
+          คำนวณ BMI
+        </button>
+      </form>
+
+      <!-- BMI Result -->
+      {% if result is not none %}
+      <div class="mt-6 md:mt-8 p-4 md:p-5 rounded-xl text-center shadow animate-fadeIn 
+        {% if category == 'น้ำหนักปกติ' %} border-l-4 border-green-400 bg-blue-50
+        {% else %} border-l-4 border-red-500 bg-red-50  {% endif %}">
+        <h2 class="text-xl md:text-2xl font-bold text-blue-700">
+          ผลลัพธ์ BMI: <span class="text-green-600">{{ result }}</span>
+        </h2>
+        <h3 class="text-blue-800 mt-1 text-sm md:text-base">
+          หมวดหมู่: <span class="font-semibold">{{ category }}</span>
+        </h3>
+
+        <!-- Advice Table -->
+        <div class="mt-4 md:mt-6 p-3 md:p-5 bg-green-50 rounded-xl shadow-lg overflow-x-auto">
+          <h2 class="text-lg md:text-2xl font-bold text-blue-700 mb-3 md:mb-4 text-center">
+            คำแนะนำเพิ่มเติม
+          </h2>
+          <table class="min-w-full border border-blue-200 text-left divide-y divide-blue-200 text-sm md:text-base">
+            <thead class="bg-blue-100">
+              <tr>
+                <th class="px-3 md:px-6 py-2 md:py-3 text-blue-700 font-semibold">หมวดหมู่</th>
+                <th class="px-3 md:px-6 py-2 md:py-3 text-blue-700 font-semibold">ค่า BMI</th>
+                <th class="px-3 md:px-6 py-2 md:py-3 text-blue-700 font-semibold">คำแนะนำ</th>
+              </tr>
+            </thead>
+            <tbody class="bg-green-50 divide-y divide-blue-200 text-blue-800">
+              <tr>
+                <td class="px-3 md:px-6 py-2 md:py-3">{{ category }}</td>
+                <td class="px-3 md:px-6 py-2 md:py-3">{{ result }}</td>
+                <td class="px-3 md:px-6 py-2 md:py-3">
+                  {% if category == "น้ำหนักน้อยเกินไป" %}
+                    <ul class="list-disc list-inside space-y-1">
+                      <li><span class="font-bold text-green-400">เพิ่มแคลอรี</span> และรับประทานอาหารคุณค่าทางโภชนาการสูง</li>
+                      <li><span class="font-bold text-green-400">เน้นโปรตีน</span> เพื่อสร้างมวลกล้ามเนื้อ</li>
+                      <li><span class="font-bold text-green-400">ออกกำลังกาย</span> เช่น เวทเทรนนิ่ง</li>
+                    </ul>
+                  {% elif category == "น้ำหนักปกติ" %}
+                    <ul class="list-disc list-inside space-y-1">
+                      <li><span class="font-bold text-green-400">รักษาน้ำหนัก</span> ด้วยอาหารสมดุล</li>
+                      <li><span class="font-bold text-green-400">ออกกำลังกาย</span> ทั้งคาร์ดิโอและเวทเทรนนิ่ง</li>
+                      <li><span class="font-bold text-green-400">ตรวจสุขภาพ</span> ประจำปี</li>
+                    </ul>
+                  {% elif category == "น้ำหนักเกิน" %}
+                    <ul class="list-disc list-inside space-y-1">
+                      <li><span class="font-bold text-green-400">ลดอาหาร</span> น้ำตาลและไขมันสูง</li>
+                      <li><span class="font-bold text-green-400">เพิ่มกิจกรรมทางกาย</span> เช่น เดินเร็ว ว่ายน้ำ ปั่นจักรยาน</li>
+                      <li><span class="font-bold text-green-400">เน้นอาหารไฟเบอร์</span> เช่น ผักและผลไม้</li>
+                    </ul>
+                  {% elif category == "โรคอ้วนระดับ 1" %}
+                    <ul class="list-disc list-inside space-y-1">
+                      <li><span class="font-bold text-green-400">ปรับพฤติกรรมการกิน</span> อย่างเข้มงวด ลดอาหารทอดและขนมหวาน</li>
+                      <li><span class="font-bold text-green-400">ออกกำลังกาย</span> อย่างสม่ำเสมอ และเพิ่มความเข้มข้นของการเผาผลาญ</li>
+                      <li><span class="font-bold text-green-400">ควบคุมน้ำหนัก</span> อย่างใกล้ชิด</li>
+                    </ul>
+                  {% elif category == "โรคอ้วนระดับ 2" %}
+                    <ul class="list-disc list-inside space-y-1">
+                      <li><span class="font-bold text-green-400">ปรึกษาแพทย์</span> เพื่อประเมินความเสี่ยงต่อโรคเรื้อรัง เช่น เบาหวาน ความดันโลหิตสูง</li>
+                      <li><span class="font-bold text-green-400">วางแผนการลดน้ำหนัก</span> อย่างมืออาชีพ</li>
+                      <li><span class="font-bold text-green-400">อาจต้องพิจารณาการรักษา</span> ทางการแพทย์หรือการผ่าตัดกรณีจำเป็น</li>
+                    </ul>
+                  {% endif %}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-blue-100 mt-auto w-full shadow-inner">
+    <div class="max-w-7xl mx-auto px-4 py-6 text-center text-blue-700 text-sm md:text-base">
+      &copy; 2025 BMI Buddy 🧬 สงวนลิขสิทธิ์ | ข้อมูลอ้างอิง: 
+      <a href="https://www.thaisook.org/2024/12/23/body-composition/" target="_blank" class="underline hover:text-green-500">THAISOOK</a>
+    </div>
+  </footer>
+
+</body>
+</html>
